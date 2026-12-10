@@ -1,0 +1,629 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Application user with role-based access control",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "accountant", "viewer"], "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "inviteId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Company profile, GSTIN, invoice prefix, and active defaults",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "legalName": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 500 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 12 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "pan": { "type": "string", "maxLength": 16 },
+        "invoicePrefix": { "type": "string", "maxLength": 20 },
+        "receiptPrefix": { "type": "string", "maxLength": 20 },
+        "paymentPrefix": { "type": "string", "maxLength": 20 },
+        "lowBalanceThreshold": { "type": "number" },
+        "logoUrl": { "type": "string", "maxLength": 32768 },
+        "activeFyId": { "type": "string", "maxLength": 64 },
+        "passwordProtected": { "type": "boolean" },
+        "passwordHash": { "type": "string", "maxLength": 200 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "invoicePrefix", "receiptPrefix", "paymentPrefix", "lowBalanceThreshold", "createdAt", "updatedAt"]
+    },
+    "FinancialYear": {
+      "title": "FinancialYear",
+      "description": "Indian financial year (April to March)",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 20 },
+        "label": { "type": "string", "maxLength": 40 },
+        "startDate": { "type": "string", "maxLength": 10 },
+        "endDate": { "type": "string", "maxLength": 10 },
+        "isActive": { "type": "boolean" },
+        "isClosed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "code", "label", "startDate", "endDate", "isActive", "isClosed", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "RCC client / developer / builder party master",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 400 },
+        "openingBalance": { "type": "number" },
+        "openingBalanceType": { "type": "string", "enum": ["Dr", "Cr"], "maxLength": 4 },
+        "creditDays": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "openingBalance", "openingBalanceType", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Cement, TMT steel, RMC, aggregate, shuttering & labour vendor master",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 400 },
+        "openingBalance": { "type": "number" },
+        "openingBalanceType": { "type": "string", "enum": ["Dr", "Cr"], "maxLength": 4 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "openingBalance", "openingBalanceType", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "RCC construction site / project for site-wise P&L tracking",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 160 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "location": { "type": "string", "maxLength": 200 },
+        "contractValue": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["Active", "Completed", "On Hold"], "maxLength": 20 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "code", "name", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Item": {
+      "title": "Item",
+      "description": "RCC work items & construction materials catalog",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["Work", "Material", "Service"], "maxLength": 20 },
+        "unit": { "type": "string", "maxLength": 24 },
+        "defaultRate": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "hsnSac": { "type": "string", "maxLength": 20 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "type", "unit", "defaultRate", "gstPercent", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ExpenseHead": {
+      "title": "ExpenseHead",
+      "description": "Expense category master classified as Direct or Indirect",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 120 },
+        "classification": { "type": "string", "enum": ["Direct", "Indirect"], "maxLength": 20 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "classification", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Cash in hand, bank accounts, and UPI wallets",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 120 },
+        "accountType": { "type": "string", "enum": ["Cash", "Bank", "UPI"], "maxLength": 16 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 40 },
+        "ifsc": { "type": "string", "maxLength": 20 },
+        "upiId": { "type": "string", "maxLength": 100 },
+        "openingBalance": { "type": "number" },
+        "lowBalanceAlert": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "accountType", "openingBalance", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "RCC contractor sales invoice header",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "invoiceNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 10 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "subtotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "retentionAmount": { "type": "number" },
+        "deductionAmount": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "itemCount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "invoiceNo", "date", "customerId", "projectId", "subtotal", "gstTotal", "retentionAmount", "deductionAmount", "netAmount", "paidAmount", "itemCount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Line item belonging to a sales invoice",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "lineOrder": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 24 },
+        "rate": { "type": "number" },
+        "amount": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "saleId", "lineOrder", "description", "quantity", "unit", "rate", "amount", "gstPercent", "gstAmount", "totalAmount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Material / contractor purchase bill header",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "billNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 10 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "subtotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "attachmentRef": { "type": "string", "maxLength": 160 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachments": {
+          "type": "array",
+          "description": "Bounded list (max 15) of bill/voucher attachment metadata refs"
+        },
+        "itemCount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "billNo", "date", "supplierId", "projectId", "subtotal", "gstTotal", "totalAmount", "paidAmount", "itemCount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PurchaseItem": {
+      "title": "PurchaseItem",
+      "description": "Line item belonging to a purchase bill",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "purchaseId": { "type": "string", "maxLength": 128 },
+        "lineOrder": { "type": "number" },
+        "itemName": { "type": "string", "maxLength": 200 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 24 },
+        "rate": { "type": "number" },
+        "amount": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "purchaseId", "lineOrder", "itemName", "quantity", "unit", "rate", "amount", "gstPercent", "gstAmount", "totalAmount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Receipt": {
+      "title": "Receipt",
+      "description": "Money received from customer against invoice or advance",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "receiptNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 10 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "invoiceNo": { "type": "string", "maxLength": 40 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "mode": { "type": "string", "enum": ["Cash", "Bank", "UPI", "Cheque"], "maxLength": 20 },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "narration": { "type": "string", "maxLength": 400 },
+        "reconciled": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "receiptNo", "date", "customerId", "amount", "mode", "accountId", "reconciled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Money paid to supplier or payee against bill or advance",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "voucherNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 10 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "purchaseId": { "type": "string", "maxLength": 128 },
+        "billNo": { "type": "string", "maxLength": 40 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "mode": { "type": "string", "enum": ["Cash", "Bank", "UPI", "Cheque"], "maxLength": 20 },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "narration": { "type": "string", "maxLength": 400 },
+        "reconciled": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "voucherNo", "date", "supplierId", "amount", "mode", "accountId", "reconciled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Direct site or indirect office expense entry",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "voucherNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 10 },
+        "expenseHeadId": { "type": "string", "maxLength": 128 },
+        "expenseHeadName": { "type": "string", "maxLength": 120 },
+        "classification": { "type": "string", "enum": ["Direct", "Indirect"], "maxLength": 20 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "number" },
+        "mode": { "type": "string", "enum": ["Cash", "Bank", "UPI", "Cheque"], "maxLength": 20 },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "narration": { "type": "string", "maxLength": 400 },
+        "attachmentRef": { "type": "string", "maxLength": 160 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachments": {
+          "type": "array",
+          "description": "Bounded list (max 15) of bill/voucher attachment metadata refs"
+        },
+        "reconciled": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "voucherNo", "date", "expenseHeadId", "classification", "amount", "mode", "accountId", "reconciled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Transfer": {
+      "title": "Transfer",
+      "description": "Inter-account contra transfer (bank to cash, bank to bank)",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "voucherNo": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 10 },
+        "fromAccountId": { "type": "string", "maxLength": 128 },
+        "fromAccountName": { "type": "string", "maxLength": 120 },
+        "toAccountId": { "type": "string", "maxLength": 128 },
+        "toAccountName": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "narration": { "type": "string", "maxLength": 400 },
+        "reconciled": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "voucherNo", "date", "fromAccountId", "toAccountId", "amount", "reconciled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Double-entry accounting posting line",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "fyId": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 10 },
+        "voucherType": { "type": "string", "enum": ["Sale", "Purchase", "Receipt", "Payment", "Expense", "Transfer", "Opening"], "maxLength": 20 },
+        "voucherId": { "type": "string", "maxLength": 128 },
+        "voucherNo": { "type": "string", "maxLength": 40 },
+        "ledgerCategory": { "type": "string", "enum": ["Customer", "Supplier", "BankCash", "Sales", "Purchase", "Expense", "Tax"], "maxLength": 20 },
+        "ledgerAccountId": { "type": "string", "maxLength": 128 },
+        "ledgerAccountName": { "type": "string", "maxLength": 160 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "particulars": { "type": "string", "maxLength": 300 },
+        "debit": { "type": "number" },
+        "credit": { "type": "number" },
+        "reconciled": { "type": "boolean" },
+        "reconciledAt": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "fyId", "date", "voucherType", "voucherId", "voucherNo", "ledgerCategory", "ledgerAccountId", "particulars", "debit", "credit", "reconciled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable trail of who created, updated, or deleted records",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 200 },
+        "userRole": { "type": "string", "maxLength": 20 },
+        "action": { "type": "string", "enum": ["CREATE", "UPDATE", "DELETE", "RECONCILE", "IMPORT", "RESTORE", "SETTINGS", "BACKUP", "ACCESS", "UNDO"], "maxLength": 20 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "userId", "userEmail", "userRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "AccessInvite": {
+      "title": "AccessInvite",
+      "description": "Shared ERP access invitation by email ID and assigned role",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "accountant", "viewer"], "maxLength": 20 },
+        "note": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "invitedBy": { "type": "string", "maxLength": 128 },
+        "invitedByEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "email", "role", "active", "invitedBy", "invitedByEmail", "createdAt", "updatedAt"]
+    },
+    "BackupSettings": {
+      "title": "BackupSettings",
+      "description": "Google Drive automatic backup folder and status settings",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "driveEnabled": { "type": "boolean" },
+        "autoBackupOnChange": { "type": "boolean" },
+        "driveAccountEmail": { "type": "string", "maxLength": 200 },
+        "driveFolderId": { "type": "string", "maxLength": 128 },
+        "driveFolderName": { "type": "string", "maxLength": 200 },
+        "lastBackupAt": { "type": "string", "maxLength": 40 },
+        "lastBackupFileName": { "type": "string", "maxLength": 200 },
+        "lastBackupFileId": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "driveEnabled", "autoBackupOnChange", "createdAt", "updatedAt"]
+    },
+    "ChangeHistory": {
+      "title": "ChangeHistory",
+      "description": "Rolling 200-entry change snapshot buffer supporting selective undo across ERP modules",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "seq": { "type": "number" },
+        "action": { "type": "string", "enum": ["CREATE", "UPDATE", "DELETE", "RECONCILE", "IMPORT", "RESTORE", "SETTINGS"], "maxLength": 20 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 200 },
+        "userRole": { "type": "string", "maxLength": 20 },
+        "undone": { "type": "boolean" },
+        "undoneAt": { "type": "string", "maxLength": 40 },
+        "undoneBy": { "type": "string", "maxLength": 200 },
+        "ops": { "type": "array", "description": "Bounded list (max 250) of document before/after snapshots" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "seq", "action", "entityType", "entityId", "summary", "userId", "userEmail", "userRole", "undone", "ops", "createdAt", "updatedAt"]
+    },
+    "Attachment": {
+      "title": "Attachment",
+      "description": "Cross-computer bill/voucher attachment header stored in Firestore (small files inline, larger files chunked)",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "maxLength": 100 },
+        "size": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "inlineData": { "type": "string", "maxLength": 650000 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "type", "size", "chunkCount", "inlineData", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AttachmentChunk": {
+      "title": "AttachmentChunk",
+      "description": "Base64 data URL chunk belonging to a larger Attachment document",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 64 },
+        "attachmentId": { "type": "string", "maxLength": 128 },
+        "chunkIndex": { "type": "number" },
+        "data": { "type": "string", "maxLength": 650000 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "attachmentId", "chunkIndex", "data", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and RBAC roles"
+    },
+    "/company/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Company profile settings"
+    },
+    "/financial_years/{fyId}": {
+      "schema": { "$ref": "#/entities/FinancialYear" },
+      "description": "Financial years (April-March)"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer party masters"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier party masters"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "RCC projects and sites"
+    },
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/Item" },
+      "description": "RCC work items and material catalog"
+    },
+    "/expense_heads/{headId}": {
+      "schema": { "$ref": "#/entities/ExpenseHead" },
+      "description": "Direct and indirect expense heads"
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "Bank, Cash, and UPI accounts"
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Sales invoice headers"
+    },
+    "/sale_items/{itemId}": {
+      "schema": { "$ref": "#/entities/SaleItem" },
+      "description": "Sales invoice line items"
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Purchase bill headers"
+    },
+    "/purchase_items/{itemId}": {
+      "schema": { "$ref": "#/entities/PurchaseItem" },
+      "description": "Purchase bill line items"
+    },
+    "/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/Receipt" },
+      "description": "Customer receipts"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Supplier payments"
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Site and office expenses"
+    },
+    "/transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/Transfer" },
+      "description": "Inter-account contra transfers"
+    },
+    "/ledger_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Double-entry ledger postings"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit log entries"
+    },
+    "/access_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/AccessInvite" },
+      "description": "Email-based ERP access invitations and role assignments"
+    },
+    "/backup_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BackupSettings" },
+      "description": "Google Drive automatic backup folder configuration"
+    },
+    "/change_history/{changeId}": {
+      "schema": { "$ref": "#/entities/ChangeHistory" },
+      "description": "Rolling undo history buffer (up to 200 recent changes)"
+    },
+    "/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/Attachment" },
+      "description": "Cross-device voucher and bill attachment metadata and inline data"
+    },
+    "/attachment_chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/AttachmentChunk" },
+      "description": "Chunked payload slices for multi-chunk voucher and bill attachments"
+    }
+  }
+}

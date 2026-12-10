@@ -1,0 +1,6 @@
+{
+  "name": "MP RCC ERP",
+  "description": "Double-entry Accounting and Project Finance ERP for Reinforced Cement Concrete (RCC) contractors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
