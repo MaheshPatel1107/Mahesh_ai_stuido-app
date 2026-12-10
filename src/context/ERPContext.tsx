@@ -79,6 +79,15 @@ import {
 } from '../services/googleDriveBackup';
 import { seedRCCContractorDemoData } from '../services/seedData';
 import { exportAllOrgAttachments, getVoucherAttachments } from '../utils/attachments';
+import {
+  AppThemeConfig,
+  applyAppTheme,
+  DEFAULT_APP_THEME,
+  loadSavedAppTheme,
+  normalizeHex,
+  THEME_STORAGE_KEY,
+  ThemePresetId,
+} from '../utils/appTheme';
 
 const ADMIN_EMAIL = 'erprcc1107@gmail.com';
 const ACTIVE_ORG_STORAGE_KEY = 'mp_rcc_active_org_id';
@@ -118,6 +127,10 @@ interface ERPContextValue {
 
   darkMode: boolean;
   toggleDarkMode: () => void;
+  appTheme: AppThemeConfig;
+  setAppThemePreset: (preset: ThemePresetId) => void;
+  setCustomThemeColor: (hex: string) => void;
+  resetAppTheme: () => void;
 
   activeNav: NavSection;
   setActiveNav: (nav: NavSection) => void;
@@ -220,6 +233,12 @@ export const ERPProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       return false;
     }
+  });
+
+  const [appTheme, setAppTheme] = useState<AppThemeConfig>(() => {
+    const initial = loadSavedAppTheme();
+    applyAppTheme(initial);
+    return initial;
   });
 
   const [activeNav, setActiveNav] = useState<NavSection>('dashboard');
@@ -339,6 +358,32 @@ export const ERPProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [darkMode]);
 
   const toggleDarkMode = useCallback(() => setDarkMode((v) => !v), []);
+
+  useEffect(() => {
+    applyAppTheme(appTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(appTheme));
+    } catch {
+      // ignore storage failure
+    }
+  }, [appTheme]);
+
+  const setAppThemePreset = useCallback((preset: ThemePresetId) => {
+    setAppTheme((prev) => ({
+      preset,
+      customHex: prev.customHex || DEFAULT_APP_THEME.customHex,
+    }));
+  }, []);
+
+  const setCustomThemeColor = useCallback((hex: string) => {
+    const normalized = normalizeHex(hex);
+    if (!normalized) return;
+    setAppTheme({ preset: 'custom', customHex: normalized });
+  }, []);
+
+  const resetAppTheme = useCallback(() => {
+    setAppTheme(DEFAULT_APP_THEME);
+  }, []);
 
   useEffect(() => {
     testConnection();
@@ -1310,6 +1355,10 @@ export const ERPProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     logout,
     darkMode,
     toggleDarkMode,
+    appTheme,
+    setAppThemePreset,
+    setCustomThemeColor,
+    resetAppTheme,
     activeNav,
     setActiveNav,
     settingsTab,

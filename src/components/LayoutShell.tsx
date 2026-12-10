@@ -23,6 +23,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Palette,
   Plus,
   Receipt,
   RotateCcw,
@@ -44,6 +45,11 @@ import {
   ShareableMasterCollection,
 } from '../services/accountingEngine';
 import { ChangeHistoryEntry, NavSection, UserRole } from '../types/erp';
+import {
+  normalizeHex,
+  QUICK_COLOR_SWATCHES,
+  THEME_PRESETS,
+} from '../utils/appTheme';
 import { formatDateDDMMYYYY, formatINR } from '../utils/format';
 import { ConfirmModal } from './ConfirmModal';
 
@@ -88,12 +94,17 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     setGlobalSearch,
     darkMode,
     toggleDarkMode,
+    appTheme,
+    setAppThemePreset,
+    setCustomThemeColor,
+    resetAppTheme,
     firebaseUser,
     userProfile,
     effectiveRole,
     previewRole,
     setPreviewRole,
     logout,
+    toast,
     toasts,
     loadingData,
     dataError,
@@ -160,6 +171,11 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loadingSnapshots, setLoadingSnapshots] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
+  // Theme & Colour menu state
+  const [themeOpen, setThemeOpen] = useState(false);
+  const [hexDraft, setHexDraft] = useState(appTheme.customHex);
+  const themeContainerRef = useRef<HTMLDivElement>(null);
+
   const realRole: UserRole =
     (firebaseUser?.email || '').toLowerCase() === 'erprcc1107@gmail.com'
       ? 'admin'
@@ -189,6 +205,10 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [activeOrgId]);
 
   useEffect(() => {
+    setHexDraft(appTheme.customHex);
+  }, [appTheme.customHex]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setUndoOpen(false);
@@ -196,6 +216,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
         setCompanyDropdownOpen(false);
         setSearchPopoverOpen(false);
         setMobileSearchOpen(false);
+        setThemeOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -212,6 +233,17 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     document.addEventListener('mousedown', onMouseDown);
     return () => document.removeEventListener('mousedown', onMouseDown);
   }, [searchPopoverOpen]);
+
+  useEffect(() => {
+    if (!themeOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (themeContainerRef.current && !themeContainerRef.current.contains(e.target as Node)) {
+        setThemeOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [themeOpen]);
 
   const unlockedOtherCompanies = useMemo(
     () =>
@@ -1430,11 +1462,209 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
+            {/* Theme & App Colour Selector Menu */}
+            <div className="relative" ref={themeContainerRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setUndoOpen(false);
+                  setProfileOpen(false);
+                  setThemeOpen((v) => !v);
+                }}
+                aria-label="Change app theme and colour"
+                title="Change app theme & colour"
+                className={`p-2 rounded-lg border transition-colors flex items-center gap-1.5 ${
+                  themeOpen
+                    ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Palette className="w-4 h-4" />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-700 ring-1 ring-slate-300 dark:ring-slate-600 shrink-0" />
+              </button>
+
+              {themeOpen && (
+                <div className="fixed left-3 right-3 top-[4.25rem] sm:left-auto sm:right-0 sm:top-auto sm:absolute sm:mt-2 sm:w-[350px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-display font-semibold text-slate-900 dark:text-slate-100">
+                        Theme &amp; Colour
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Choose a preset theme, any custom colour, or Default
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetAppTheme();
+                        toast('App colour reset to Default Blue.');
+                      }}
+                      disabled={appTheme.preset === 'default'}
+                      className="px-2.5 py-1 rounded-md text-[11px] font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 whitespace-nowrap shrink-0"
+                    >
+                      Set Default
+                    </button>
+                  </div>
+
+                  <div className="p-3.5 space-y-4 max-h-[75vh] overflow-y-auto">
+                    {/* Pre-added Themes */}
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        Pre-Added Themes
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {THEME_PRESETS.map((preset) => {
+                          const active = appTheme.preset === preset.id;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              onClick={() => setAppThemePreset(preset.id)}
+                              className={`p-2 rounded-lg border text-left transition-colors flex items-center justify-between gap-2 ${
+                                active
+                                  ? 'border-blue-600 bg-blue-50/80 dark:bg-blue-950/40'
+                                  : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="flex items-center -space-x-1 shrink-0">
+                                  <span
+                                    className={`w-4 h-4 rounded-full border border-white dark:border-slate-900 ${preset.swatchClass}`}
+                                  />
+                                  <span
+                                    className={`w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-700 ${preset.secondarySwatchClass}`}
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                                    {preset.name}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                    {preset.subtitle}
+                                  </div>
+                                </div>
+                              </div>
+                              {active && <Check className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Choose Any Custom Colour */}
+                    <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                          Custom Colour (Any Colour)
+                        </span>
+                        {appTheme.preset === 'custom' && (
+                          <span className="text-[10px] font-mono text-blue-700 dark:text-blue-400 font-medium">
+                            Custom Active
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Quick Colour Dots */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {QUICK_COLOR_SWATCHES.map((sw) => {
+                          const isSelected =
+                            appTheme.preset === 'custom' &&
+                            appTheme.customHex.toLowerCase() === sw.hex.toLowerCase();
+                          return (
+                            <button
+                              key={sw.hex}
+                              type="button"
+                              title={sw.label}
+                              aria-label={`Use ${sw.label}`}
+                              onClick={() => setCustomThemeColor(sw.hex)}
+                              className={`w-6 h-6 rounded-full ${sw.swatchClass} transition-transform hover:scale-110 flex items-center justify-center ${
+                                isSelected
+                                  ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900'
+                                  : 'ring-1 ring-black/15'
+                              }`}
+                            >
+                              {isSelected && <Check className="w-3 h-3 text-white" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Full Spectrum Picker + Hex Input */}
+                      <div className="flex items-center gap-2 pt-1">
+                        <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+                          <input
+                            type="color"
+                            aria-label="Pick any custom colour"
+                            value={appTheme.customHex}
+                            onChange={(e) => setCustomThemeColor(e.target.value)}
+                            className="w-6 h-5 rounded cursor-pointer border-0 bg-transparent p-0"
+                          />
+                          <span>Pick Colour</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={hexDraft}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setHexDraft(val);
+                            const valid = normalizeHex(val);
+                            if (valid) setCustomThemeColor(valid);
+                          }}
+                          placeholder="#1d4ed8"
+                          aria-label="Custom hex colour code"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Light / Dark Appearance Mode */}
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        Appearance
+                      </span>
+                      <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (darkMode) toggleDarkMode();
+                          }}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                            !darkMode
+                              ? 'bg-white text-slate-900 shadow-xs'
+                              : 'text-slate-500 hover:text-slate-200'
+                          }`}
+                        >
+                          <Sun className="w-3 h-3" />
+                          <span>Light</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!darkMode) toggleDarkMode();
+                          }}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                            darkMode
+                              ? 'bg-slate-800 text-slate-100 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          <Moon className="w-3 h-3" />
+                          <span>Dark</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   setUndoOpen(false);
+                  setThemeOpen(false);
                   setProfileOpen((v) => !v);
                 }}
                 className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
